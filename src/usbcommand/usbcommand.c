@@ -443,7 +443,15 @@ k4a_result_t usb_cmd_create(usb_command_device_type_t device_type,
         // Try to force detach kernel driver if on our interface
         if ((libusb_kernel_driver_active(usbcmd->libusb, usbcmd->interface) == 1))
         {
-            result = K4A_RESULT_FROM_LIBUSB(libusb_detach_kernel_driver(usbcmd->libusb, usbcmd->interface));
+            // libusb_kernel_driver_active() may report a stale state on newer kernels
+            // (no driver actually attached), making detach fail with NOT_FOUND/NO_DATA.
+            // Treat those as success: the following claim is the real authority.
+            int detach_rc = libusb_detach_kernel_driver(usbcmd->libusb, usbcmd->interface);
+            if (detach_rc == LIBUSB_ERROR_NOT_FOUND || detach_rc == -5 /* LIBUSB_ERROR_NO_DATA, absent from vendored libusb 1.0.22 */)
+            {
+                detach_rc = LIBUSB_SUCCESS;
+            }
+            result = K4A_RESULT_FROM_LIBUSB(detach_rc);
         }
     }
 
