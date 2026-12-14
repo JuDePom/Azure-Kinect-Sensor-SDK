@@ -36,6 +36,9 @@ API documentation is avaliable [here](https://microsoft.github.io/Azure-Kinect-S
 Azure Kinect SDK uses CMake to build. For instructions on how to build this SDK please see
 [building](docs/building.md).
 
+For arm64 targets (Raspberry Pi, NVIDIA Jetson Orin/Thor), see
+[scripts/arm64](scripts/arm64/README.md) for build scripts and .deb packaging.
+
 ## Versioning
 
 The Azure Kinect SDK uses semantic versioning, please see [versioning.md](docs/versioning.md) for more information.

@@ -13,6 +13,7 @@ Compilers:
 
 Architectures: 
 * amd64
+* arm64 (see [Building for arm64](#building-for-arm64))
 * x86 (limited, no testing is performed)
 
 Toolchain files in [cmake/toolchains](../cmake/toolchains) are mainly used for our
@@ -119,6 +120,29 @@ need for building, but is required running the SDK*
     ```
     ninja
     ```
+
+### Building for arm64
+
+The SDK builds natively on aarch64 (Raspberry Pi 4/5, NVIDIA Jetson Orin/Thor,
+or any arm64 Linux). See [scripts/arm64](../scripts/arm64/README.md) for the
+build scripts and packaging:
+
+```
+scripts/arm64/build-arm64.sh          # on-device or under qemu-user
+```
+
+It produces `libk4a1.4`, `libk4a1.4-dev` and `k4a-tools` .deb packages. Notes:
+
+* Build on (or for) the same glibc as your target, or lower: the `.deb`
+  `Depends: libc6` floor must match the build machine's glibc, otherwise dpkg
+  refuses the packages on older targets. `scripts/arm64/Dockerfile.jammy`
+  (Ubuntu 22.04) produces binaries for glibc 2.35 targets such as JetPack 6.
+* The closed-source depth engine is not built here. Copy an arm64
+  `libdepthengine.so.2.0` to `/usr/lib/aarch64-linux-gnu/libk4a1.4/` and add
+  that directory to `/etc/ld.so.conf.d/` (our packages do not embed Microsoft's
+  `$ORIGIN/libk4a1.4` RUNPATH).
+* Install `scripts/99-k4a.rules` for non-root USB access.
+* Validate on real hardware with `scripts/arm64/test-device.sh`.
 
 ### Building using Visual Studio
 
